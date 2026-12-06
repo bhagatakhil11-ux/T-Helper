@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T-Helper · Paper trading lab</title>
+<style>
+:root{color-scheme:light;--ink:#132e2a;--muted:#455c55;--line:#bacdc2;--page:#f5f6ee;--panel:#fffef9;--green:#215f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:38px 28px 60px}header{border-bottom:2px solid var(--green);display:flex;align-items:end;justify-content:space-between;gap:24px;padding-bottom:20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.05em;line-height:1.08}h2{font-size:24px;letter-spacing:-.03em}h3{font-size:17px}p{color:var(--muted);margin:.45rem 0 .85rem}.source,.note,summary{font-size:14px}.source{font-weight:650;color:var(--green)}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:22px}label{font-weight:650}select,input,button{font:inherit;max-width:100%}select,button{border:1px solid var(--green);border-radius:5px;padding:7px 13px}select{background:var(--panel);color:var(--ink)}button{color:white;background:var(--green);cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:var(--green)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 6px;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead{color:var(--muted);font-size:14px}.scroll{overflow:auto}.loss{color:#963f32}.gain{color:#176743}.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.subtle{background:transparent;color:var(--green)}summary{cursor:pointer;color:var(--green);padding:.5rem 0;font-weight:650}output{display:block;margin-top:12px;font-weight:650;white-space:pre-wrap}ul{padding-left:1.3em}.file{display:block;margin:10px 0 16px}.note{overflow-wrap:anywhere}@media(max-width:560px){main{padding:22px 12px}header{align-items:start;flex-direction:column;gap:10px}section{padding:16px}td,th{padding:8px 5px}}
+</style>
+</head>
+<body><main>
+<header><div><h1>T-Helper</h1><p>Paper trading lab · daily candles</p></div><label>Stock <select id="symbol"><option>INFY</option><option>TCS</option><option>SBIN</option></select></label></header>
+<section aria-labelledby="result-title">
+<div class="source" id="source"></div><h2 id="result-title">Unseen market test</h2>
+<p id="period"></p>
+<div class="scroll"><table><thead><tr><th>Strategy</th><th>Net result</th><th>Return</th><th>Worst fall*</th><th>Trades</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="note">Har strategy ₹1,00,000 virtual cash se shuru hui. Net result mein estimated fees aur slippage shamil hain. *Worst fall = kisi closing peak se agle closing low tak sabse badi girawat.</p>
+<details><summary>Model, data aur validation</summary><p class="note" id="model"></p><p class="note" id="validation"></p><p class="note" id="trace"></p></details>
+<details><summary>AI paper trades</summary><div class="scroll"><table><thead><tr><th>Signal date</th><th>Buy at open</th><th>Sell at close</th><th>Shares</th><th>Model up score</th><th>Net P&amp;L</th></tr></thead><tbody id="trades"></tbody></table></div></details>
+</section>
+<section><h2>Apni daily CSV check karein</h2>
+<p id="csv-help"></p><label class="file">CSV file <input id="file" type="file" accept=".csv,text/csv"></label>
+<div class="tools"><button id="inspect">Check last candle</button><button class="subtle" id="train">Train &amp; test on this CSV</button><button class="subtle" id="restore" hidden>Restore bundled model</button></div>
+<output id="status" role="status" aria-live="polite"></output>
+<details><summary>CSV format aur training</summary><p class="note">Pehli row: <code>date,open,high,low,close,volume</code>. Dates YYYY-MM-DD, oldest first, ek row per trading day. Optional symbol column selected stock se match hona chahiye. Indicator check ke liye kam se kam 100 candles aur training ke liye 500 chahiye. CSV aur model isi browser mein process hote hain. Retraining selected stock ke local model ko replace karegi.</p></details>
+</section>
+<section><h2>Trade kaise decide hota hai?</h2><p>Rules pehle dekhte hain ki 9-day average 21-day average se upar hai aur price 5 sessions pehle se badha hai. AI wala version tabhi paper entry leta hai jab Random Forest ka “up” score kam se kam 50% ho. Ye score model ka estimate hai.</p>
+<p class="note">Signal market close par banta hai. Agle session ke open par available cash ka adhiktam 20% lagta hai. Paanchve session ke close par exit hota hai. Ek stock mein ek waqt par ek hi position rehti hai. Har taraf 0.10% cost aur 0.05% slippage assume ki gayi hai. Dividend, interest aur broker-specific taxes alag se model nahi hue. Sabhi results historical paper calculations hain.</p></section>
+</main><script src="engine.js"></script><script src="trained.js"></script><script src="ui.js"></script></body></html>
