@@ -9,9 +9,19 @@
 </style>
 </head>
 <body><main>
-<header><div><h1>T-Helper</h1><p>Paper trading lab · daily candles</p></div><label>Stock <select id="symbol"><option>INFY</option><option>TCS</option><option>SBIN</option></select></label></header>
+<header><div><h1>T-Helper</h1><p>Paper trading lab · daily candles</p></div></header>
+<section aria-labelledby="wallet-title"><h2 id="wallet-title">Automatic paper wallet</h2>
+<p>Ek wallet se AI Infosys, TCS aur SBI ko scan karta hai. Budget mein share aaye toh virtual buy, phir paanchve session par sell. Har trade ka faisla automatic hai.</p>
+<label>Starting paper balance (₹) <input id="wallet-balance" type="number" min="1" max="10000000" value="100" step="0.01"></label>
+<button id="wallet-run">Replay wallet</button>
+<p class="source" id="wallet-range"></p><output id="wallet-result" aria-live="polite"></output><p class="note" id="wallet-reason"></p>
+<details><summary>Wallet decisions</summary><div class="scroll"><table><thead><tr><th>Date</th><th>Decision</th><th>Stock</th><th>Details</th><th>Cash left</th></tr></thead><tbody id="wallet-events"></tbody></table></div></details>
+<details><summary>Check later market data</summary><p class="note">Same three bundled models par agla period check karein. INFY.csv, TCS.csv aur SBIN.csv ek saath chunein. Har file mein aage ki daily candles aur pehli test date se pehle kam se kam 99 daily candles honi chahiye. Sirf 30 September 2025 ke baad ke common sessions score honge.</p>
+<label class="file">Three daily CSVs <input id="wallet-files" type="file" multiple accept=".csv,text/csv"></label>
+<button id="wallet-import" class="subtle">Replay new dates</button> <button id="wallet-archive" class="subtle" hidden>Use bundled history</button>
+<output id="wallet-message" role="status"></output></details></section>
 <section aria-labelledby="result-title">
-<div class="source" id="source"></div><h2 id="result-title">Unseen market test</h2>
+<div class="source" id="source"></div><h2 id="result-title">Single-stock test</h2><label>Stock <select id="symbol"><option>INFY</option><option>TCS</option><option>SBIN</option></select></label>
 <p id="period"></p>
 <div class="scroll"><table><thead><tr><th>Strategy</th><th>Net result</th><th>Return</th><th>Worst fall*</th><th>Trades</th></tr></thead><tbody id="scores"></tbody></table></div>
 <p class="note">Har strategy ₹1,00,000 virtual cash se shuru hui. Net result mein estimated fees aur slippage shamil hain. *Worst fall = kisi closing peak se agle closing low tak sabse badi girawat.</p>
@@ -26,4 +36,4 @@
 </section>
 <section><h2>Trade kaise decide hota hai?</h2><p>Rules pehle dekhte hain ki 9-day average 21-day average se upar hai aur price 5 sessions pehle se badha hai. AI wala version tabhi paper entry leta hai jab Random Forest ka “up” score kam se kam 50% ho. Ye score model ka estimate hai.</p>
 <p class="note">Signal market close par banta hai. Agle session ke open par available cash ka adhiktam 20% lagta hai. Paanchve session ke close par exit hota hai. Ek stock mein ek waqt par ek hi position rehti hai. Har taraf 0.10% cost aur 0.05% slippage assume ki gayi hai. Dividend, interest aur broker-specific taxes alag se model nahi hue. Sabhi results historical paper calculations hain.</p></section>
-</main><script src="engine.js"></script><script src="trained.js"></script><script src="ui.js"></script></body></html>
+</main><script src="engine.js"></script><script src="trained.js"></script><script src="wallet.js"></script><script src="wallet-data.js"></script><script src="ui.js"></script></body></html>

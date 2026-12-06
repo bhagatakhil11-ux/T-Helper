@@ -212,6 +212,6 @@ const PaperLab = (() => {
     const p = probabilities(model.forest,x);
     return {date: last.date, p, trend: trend(x), paperEntry: trend(x) && allowsEntry(p)};
   }
-  return {FEATURES, CLASSES, parseCSV, features, fit, probabilities, samples, replay, experiment, inspect};
+  return {HORIZON, buyCost, sellNet, trend, allowsEntry, FEATURES, CLASSES, parseCSV, features, fit, probabilities, samples, replay, experiment, inspect};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = PaperLab;

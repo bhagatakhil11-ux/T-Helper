@@ -2,6 +2,14 @@
 
 Open `index.html` in Edge or Chrome after extracting the project ZIP. Keep the files in this folder together. This paper trading lab runs offline on CPU. It includes three trained models and their test results. Python, Android Studio and a broker account are unnecessary for this version.
 
+## ₹100 automatic paper wallet
+
+Opening the app replays one shared wallet across the three bundled stock models. The default balance is ₹100. At each close it ranks eligible stocks by their upward model score and breaks ties by symbol. At the next open it buys the highest-ranked affordable stock in whole shares, using at most 20% of free cash including estimated costs. It holds one position at a time and sells at the fifth close. Each BUY, SELL and unaffordable entry is visible under Wallet decisions. An unclosed holding is valued at the final close.
+
+In the 249 archived sessions from 1 October 2024 through 30 September 2025, the lowest opening price among INFY, TCS and SBIN was ₹690.15. With ₹100, 89 sessions had eligible picks at the next open, zero purchases fit the budget and the wallet ended at ₹100. The wallet's results are separate from the three ₹1 lakh single-stock reports below.
+
+To test later prices, select all three daily CSVs together in **Check later market data**. Name them INFY.csv, TCS.csv and SBIN.csv and include at least 99 earlier candles for warm-up. A fresh replay starts with the chosen balance over the overlapping post-test dates and requires aligned trading sessions. It uses the three fixed bundled models for comparability. Inputs are processed locally. The wallet replays supplied prices and never sends broker orders.
+
 ## Pehle kya dekhein?
 
 1. Stock menu mein INFY, TCS ya SBIN chunein. “Trend rules” aur “Trend rules + AI” ki rows ek hi period, capital, costs aur position limit use karti hain.
@@ -42,7 +50,7 @@ To regenerate the bundled models with Node.js 20+ from this folder:
 
 ```sh
 node reproduce.cjs
-node --test engine.test.cjs
+node --test engine.test.cjs wallet.test.cjs
 node package.cjs T-Helper-Desktop.html
 ```
 

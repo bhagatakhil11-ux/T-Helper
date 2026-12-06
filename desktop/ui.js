@@ -21,6 +21,55 @@
     }
     target.append(tr);
   }
+  const money = n => n.toLocaleString("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2});
+  let walletDays = WALLET_DATA;
+  function showWallet() {
+    const result = el("wallet-result"), note = el("wallet-reason"), history = el("wallet-events");
+    history.replaceChildren(); el("wallet-range").textContent = ""; note.textContent = "";
+    try {
+      const run = PaperWallet.simulate(walletDays,Number(el("wallet-balance").value));
+      el("wallet-range").textContent = (walletDays === WALLET_DATA ? "Archived market replay" : "Imported market replay")
+        + " · " + run.from + " to " + run.until + " · " + run.sessions + " sessions";
+      result.textContent = "Wallet value " + money(run.equity) + " · Net " + money(run.net) + " · Paper buys " + run.buys;
+      note.textContent = "Starting limit per entry: " + money(run.capital*0.20) + " (20% of free cash). Lowest opening price in this watchlist: "
+        + money(run.minOpen) + ". Qualified picks were too expensive on " + run.blocked + " sessions. "
+        + (run.holding ? "Open holding: " + run.holding.qty + " × " + run.holding.symbol + ", valued at the final close before sale costs. " : "")
+        + "Remaining cash: " + money(run.cash) + ".";
+      for (const e of run.events) {
+        const detail = e.action === "SKIP" ? "One share exceeded " + money(e.budget) : e.qty + " × " + money(e.price);
+        row(history,[e.date,e.action,e.symbol,detail,money(e.cash)],-1);
+      }
+      if (!run.events.length) row(history,["No fills or budget skips in this window."],-1);
+    } catch (e) {result.textContent = e.message;}
+  }
+  el("wallet-run").onclick = showWallet;
+  el("wallet-balance").onchange = showWallet;
+  el("wallet-import").onclick = async () => {
+    const message = el("wallet-message"), button = el("wallet-import");
+    button.disabled = true;
+    try {
+      const files = Array.from(el("wallet-files").files), symbols = Object.keys(TRAINED);
+      const byName = new Map(files.map(f => [f.name.toUpperCase(),f]));
+      if (files.length !== symbols.length || symbols.some(s => !byName.has(s+".CSV")))
+        throw Error("Select INFY.csv, TCS.csv and SBIN.csv together.");
+      const data = {};
+      for (const s of symbols) {
+        const bars = PaperLab.parseCSV(await byName.get(s+".CSV").text(),s);
+        data[s] = PaperWallet.scoreSeries(bars,TRAINED[s],TRAINED[s].test.until,true);
+      }
+      PaperWallet.simulate(data,Number(el("wallet-balance").value));
+      walletDays = data;
+      el("wallet-archive").hidden = false;
+      showWallet();
+      message.textContent = "Imported dates replayed with the fixed historical models.";
+    } catch (e) {message.textContent = e.message;}
+    finally {button.disabled = false;}
+  };
+  el("wallet-archive").onclick = () => {
+    walletDays = WALLET_DATA; el("wallet-archive").hidden = true; el("wallet-files").value = "";
+    el("wallet-message").textContent = ""; showWallet();
+  };
+  showWallet();
   function paint() {
     const s = el("symbol").value, m = saved[s], t = m.test;
     el("source").textContent = m === TRAINED[s] ? "Archived historical CSV · community source" : "Imported historical CSV · user supplied";
