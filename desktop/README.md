@@ -42,6 +42,31 @@ The final training included 954 labelled examples per stock. The last training o
 
 The AI version lost about ₹6,653 across three separate ₹1 lakh accounts. On these three stocks it reduced the combined loss relative to trend rules alone. That is one historical window, with two IT stocks among the three.
 
+## Channel breakout lab
+
+Select DABUR, INFY, TCS or SBIN and inspect the marked breakout candle. Click **Show candles after the signal** to reveal what happened next. The four archived daily studies use 1 October 2024 to 30 September 2025. The original Dabur chart illustrated monthly candles. This experiment applies a fixed rule to daily OHLCV.
+
+Fit a least-squares line to the preceding 20 closes, then move parallel boundaries out to the largest high and smallest low residual. A signal requires a downward slope and today's close above the projected upper boundary. The signal candle is excluded from the fit. The next observed session's open is the entry and the fifth session's close is the exit. Both use the existing paper cost model. A close back on or below the projected upper line is recorded separately from whether the five-session return made money.
+
+| Stock | Completed signals | Positive after modelled costs | Crossed back below/on line | Mean net five-session return |
+|---|---:|---:|---:|---:|
+| DABUR | 10 | 2 | 6 | −0.72% |
+| INFY | 15 | 6 | 7 | −0.95% |
+| TCS | 19 | 5 | 8 | −1.27% |
+| SBIN | 9 | 4 | 2 | +0.03% |
+
+The reference shown beside the signal result is the mean return for entering at the next open on every evaluable date in the same period and exiting after five sessions using the same costs. Events can overlap. These are per-signal observations, independent of wallet balance or the Random Forest. The breakout rule is available for research and forward recording. No parameter search was performed.
+
+The Dabur snapshot is from a third-party OHLCV archive; the three other symbols reuse the original research inputs. Adjustment and market-calendar accuracy depend on the supplied CSV. Inputs are pinned by commit and SHA-256. [Dabur source](https://github.com/Dharmik-Solanki-G/Indian-Stock-Market-Screener/blob/133e69d4778b6b03df9143af909514048937e7e5/ohlcv_cache/DABUR.csv)
+
+## Forward paper diary
+
+After the regular session, import one or more daily files named by ticker, such as DABUR.csv. Each needs at least 21 rows, oldest first. The laptop clock in India time determines whether the last date is today and past 15:30. Only then can the app record today's BREAKOUT or WAIT. Old data can produce a clearly labelled retrospective study and mature existing entries. Weekly/monthly cadence is rejected. Supply all actual sessions and a consistent price-adjustment basis. The app does not independently reconcile holidays, special trading sessions or missing daily rows.
+
+A later import containing the original signal date and subsequent candles fills in the simulated entry and exit of a breakout. Each record retains its original time, rule version, boundary and direction. Duplicate imports are idempotent. Conflicting previously observed prices are flagged and the saved observations are retained. Diary outcomes are per signal, even when the ₹100 wallet could not buy a share.
+
+The diary uses the browser's IndexedDB and is local to that browser profile and file origin. Use **Export diary CSV** before moving the app, clearing browser data or switching profiles. Historical testing remains usable if browser storage is unavailable.
+
 ## CSV and reproducibility
 
 Use unquoted, comma-separated numeric OHLCV data, oldest first. Required columns are `date,open,high,low,close,volume`. A daily midnight `timestamp` also works. Optional `symbol` values must match the selected ticker. If the column is absent, the selected ticker identifies the file. Use at least 100 candles for inspection and 500 for retraining. Imported data stays on the laptop.
@@ -50,8 +75,11 @@ To regenerate the bundled models with Node.js 20+ from this folder:
 
 ```sh
 node reproduce.cjs
-node --test engine.test.cjs wallet.test.cjs
+node reproduce-breakout.cjs
+node --test engine.test.cjs wallet.test.cjs breakout.test.cjs
 node package.cjs T-Helper-Desktop.html
 ```
 
 Reproduction downloads fixed source files and verifies their SHA-256. For offline reproduction, pass a folder containing the three original CSVs renamed to INFY.csv, TCS.csv and SBIN.csv. The resulting standalone HTML includes the app, the trained forests, and the report in one file.
+
+For the breakout archive, `node reproduce-breakout.cjs <folder>` reads the pinned DABUR.csv, INFY.csv, TCS.csv and SBIN.csv locally.

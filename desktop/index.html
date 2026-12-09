@@ -6,6 +6,7 @@
 <style>
 :root{color-scheme:light;--ink:#132e2a;--muted:#455c55;--line:#bacdc2;--page:#f5f6ee;--panel:#fffef9;--green:#215f4b}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:38px 28px 60px}header{border-bottom:2px solid var(--green);display:flex;align-items:end;justify-content:space-between;gap:24px;padding-bottom:20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.05em;line-height:1.08}h2{font-size:24px;letter-spacing:-.03em}h3{font-size:17px}p{color:var(--muted);margin:.45rem 0 .85rem}.source,.note,summary{font-size:14px}.source{font-weight:650;color:var(--green)}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:22px}label{font-weight:650}select,input,button{font:inherit;max-width:100%}select,button{border:1px solid var(--green);border-radius:5px;padding:7px 13px}select{background:var(--panel);color:var(--ink)}button{color:white;background:var(--green);cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:var(--green)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 6px;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead{color:var(--muted);font-size:14px}.scroll{overflow:auto}.loss{color:#963f32}.gain{color:#176743}.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.subtle{background:transparent;color:var(--green)}summary{cursor:pointer;color:var(--green);padding:.5rem 0;font-weight:650}output{display:block;margin-top:12px;font-weight:650;white-space:pre-wrap}ul{padding-left:1.3em}.file{display:block;margin:10px 0 16px}.note{overflow-wrap:anywhere}@media(max-width:560px){main{padding:22px 12px}header{align-items:start;flex-direction:column;gap:10px}section{padding:16px}td,th{padding:8px 5px}}
+#breakout-chart[hidden]{display:none}#breakout-chart{display:block;width:100%;height:auto;margin:.5rem 0}.lab-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}.lab-metric{font-size:1.25rem;font-weight:650}.tight{margin:.25rem 0}.legend{font-size:13px}.journal-list{max-height:320px;overflow:auto}@media(max-width:720px){.lab-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main>
@@ -20,6 +21,24 @@
 <label class="file">Three daily CSVs <input id="wallet-files" type="file" multiple accept=".csv,text/csv"></label>
 <button id="wallet-import" class="subtle">Replay new dates</button> <button id="wallet-archive" class="subtle" hidden>Use bundled history</button>
 <output id="wallet-message" role="status"></output></details></section>
+<section aria-labelledby="breakout-title">
+<h2 id="breakout-title">Channel breakout lab</h2>
+<p>Girte channel ki upper line ke upar candle close hui. Agle paanch sessions mein kya hua?</p>
+<label>Research stock <select id="breakout-stock"></select></label>
+<p id="breakout-period" class="source"></p>
+<div class="lab-grid"><figure style="margin:0"><canvas width="760" height="310" id="breakout-chart" role="img" aria-label="Daily candle chart"></canvas>
+<figcaption id="breakout-caption" class="legend"></figcaption><label class="legend"><input id="breakout-reveal" type="checkbox"> Show candles after the signal</label></figure><div>
+<p class="lab-metric" id="breakout-count"></p><p id="breakout-return"></p><p id="breakout-failed" class="note"></p></div></div>
+<details><summary>Breakout signals and outcomes</summary><div class="scroll"><table><thead><tr><th>Signal</th><th>Next open</th><th>5th close</th><th>Net move</th><th>Back below line*</th></tr></thead><tbody id="breakout-events"></tbody></table></div></details>
+<p class="note">Upper aur lower lines pichhli 20 completed daily candles se banti hain. Signal ke baad agle open se paanchve close tak estimated costs kaat kar move dikhaya gaya hai. *Beech mein koi close projected upper line par ya neeche aaya. Signals overlap kar sakte hain.</p>
+</section>
+<section aria-labelledby="diary-title"><h2 id="diary-title">Forward paper diary</h2>
+<p>Market close ke baad stock ki daily CSV chunein, jaise DABUR.csv. Aaj ka signal ya WAIT isi browser mein save hoga. Agli CSV aane par pehle se likhe signal ka result update hoga.</p>
+<label class="file">Daily stock CSVs <input type="file" id="diary-files" accept=".csv,text/csv" multiple></label>
+<div class="tools"><button id="diary-save">Analyse CSVs &amp; update diary</button><button class="subtle" id="diary-export">Export diary CSV</button></div>
+<output id="diary-message" role="status"></output><div class="scroll journal-list"><table><thead><tr><th>Stock / signal date</th><th>Decision</th><th>Recorded (IST)</th><th>Entry</th><th>Exit</th><th>Net move</th></tr></thead><tbody id="diary-rows"></tbody></table></div>
+<p class="note">Sirf aaj ki completed candle, 15:30 IST ke baad, nayi diary entry banati hai. Purani CSV historical study dikha sakti hai. Imported file mein kam se kam 21 daily rows, oldest first, honi chahiye. Har update ke liye purani signal date se latest date tak sabhi sessions shamil karein.</p>
+</section>
 <section aria-labelledby="result-title">
 <div class="source" id="source"></div><h2 id="result-title">Single-stock test</h2><label>Stock <select id="symbol"><option>INFY</option><option>TCS</option><option>SBIN</option></select></label>
 <p id="period"></p>
@@ -36,4 +55,4 @@
 </section>
 <section><h2>Trade kaise decide hota hai?</h2><p>Rules pehle dekhte hain ki 9-day average 21-day average se upar hai aur price 5 sessions pehle se badha hai. AI wala version tabhi paper entry leta hai jab Random Forest ka “up” score kam se kam 50% ho. Ye score model ka estimate hai.</p>
 <p class="note">Signal market close par banta hai. Agle session ke open par available cash ka adhiktam 20% lagta hai. Paanchve session ke close par exit hota hai. Ek stock mein ek waqt par ek hi position rehti hai. Har taraf 0.10% cost aur 0.05% slippage assume ki gayi hai. Dividend, interest aur broker-specific taxes alag se model nahi hue. Sabhi results historical paper calculations hain.</p></section>
-</main><script src="engine.js"></script><script src="trained.js"></script><script src="wallet.js"></script><script src="wallet-data.js"></script><script src="ui.js"></script></body></html>
+</main><script src="engine.js"></script><script src="trained.js"></script><script src="wallet.js"></script><script src="wallet-data.js"></script><script src="breakout.js"></script><script src="breakout-data.js"></script><script src="breakout-ui.js"></script><script src="ui.js"></script></body></html>
