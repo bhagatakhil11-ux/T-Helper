@@ -1,7 +1,7 @@
 "use strict";
 const PaperWallet = (() => {
   const lab = typeof module === "undefined" ? PaperLab : require("./engine.js");
-  const perTrade = 0.20;
+  const entryBudget = cash => cash * 0.20;
   // Rows are aligned by session date. Only the open is used to size yesterday's picks.
   function scoreSeries(bars, model, from, after = false) {
     if (model.timeframe !== "1D" || model.version !== 1 || !model.forest?.length)
@@ -36,12 +36,21 @@ const PaperWallet = (() => {
       throw Error("Dates must overlap and every stock must have the same sessions in that range. Check missing candles.");
     let cash = capital, holding = null, ranked = [], peak = capital, worstFall = 0;
     let blocked = 0, buys = 0, equity = capital, minOpen = Infinity;
-    const events = [];
+    const events = [], months = [];
+    let monthPeak;
     for (let i = 0; i < dates.length; i++) {
-      const date = dates[i];
+      const date = dates[i], key = date.slice(0, 7);
+      const priorEquity = equity, priorBuyCount = buys;
+      if (months.at(-1)?.month !== key) {
+        months.push({month:key, opening:priorEquity, closing:priorEquity, net:0, sessions:0,
+          buys:0, sells:0, noOrder:0, lossDays:0, drawdown:0});
+        monthPeak = priorEquity;
+      }
+      const month = months.at(-1);
+      let sold = false;
       for (const s of names) minOpen = Math.min(minOpen, byStock[s][i].open);
       if (!holding && ranked.length) {
-        const budget = cash * perTrade;
+        const budget = entryBudget(cash);
         for (const pick of ranked) {
           const open = byStock[pick.symbol][i].open;
           const unit = lab.buyCost(open);
@@ -64,10 +73,20 @@ const PaperWallet = (() => {
         const close = byStock[holding.symbol][i].close;
         const proceeds = holding.qty * lab.sellNet(close);
         cash += proceeds;
+        sold = true;
         events.push({date,action:"SELL",symbol:holding.symbol,qty:holding.qty,price:close,net:proceeds-holding.spent,cash});
         holding = null;
       }
       equity = cash + (holding ? holding.qty * byStock[holding.symbol][i].close : 0);
+      month.sessions++;
+      month.closing = equity;
+      month.net = equity - month.opening;
+      month.buys += buys - priorBuyCount;
+      month.sells += Number(sold);
+      month.noOrder += Number(buys === priorBuyCount && !sold);
+      month.lossDays += Number(equity < priorEquity);
+      monthPeak = Math.max(monthPeak, equity);
+      month.drawdown = Math.max(month.drawdown, 100 * (1 - equity / monthPeak));
       peak = Math.max(peak,equity);
       worstFall = Math.max(worstFall, 100*(1-equity/peak));
       if (!holding) {
@@ -77,8 +96,8 @@ const PaperWallet = (() => {
       }
     }
     return {capital, cash, equity, net:equity-capital, from, until, sessions:dates.length, buys, blocked,
-      minOpen, worstFall, events, holding, nextCandidates:ranked};
+      minOpen, worstFall, events, months, holding, nextCandidates:ranked};
   }
-  return {scoreSeries,simulate};
+  return {scoreSeries,simulate,entryBudget};
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = PaperWallet;

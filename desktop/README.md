@@ -10,6 +10,16 @@ In the 249 archived sessions from 1 October 2024 through 30 September 2025, the 
 
 To test later prices, select all three daily CSVs together in **Check later market data**. Name them INFY.csv, TCS.csv and SBIN.csv and include at least 99 earlier candles for warm-up. A fresh replay starts with the chosen balance over the overlapping post-test dates and requires aligned trading sessions. It uses the three fixed bundled models for comparability. Inputs are processed locally. The wallet replays supplied prices and never sends broker orders.
 
+## Budget scanner and monthly report
+
+**Budget scanner** uses the starting paper balance entered above the wallet. It checks one whole unit at the last close including the same estimated buy costs. Eligible EQ-series instruments must have positive close, volume and turnover in each of five published sessions. The default minimum median daily turnover is ₹100 lakh (₹1 crore). This pool includes ETFs. The table shows the highest-turnover 20 and the research selector includes all matches.
+
+The offline snapshot covers 3, 4, 7, 8 and 9 December 2026. Of 2,757 symbols with eligible data on every date, 49 met both the ₹20 entry limit and the default turnover floor. **Update closing prices** downloads the index and five daily reports from a community NSE bhavcopy mirror. Optional automatic updates run when the app opens and hourly while open. The displayed date is the last published close. Network or validation errors preserve the last usable snapshot. Browser storage, when available, persists the refreshed snapshot. [End-of-day source](https://github.com/SandeepMandhan/ekdost-nse-data/tree/main/bhav)
+
+**Shortlist ke symbol par AI test karein** trains on a local daily OHLCV CSV named after a shortlisted symbol. Supply at least 500 daily candles through the displayed scanner date. The fit uses the existing chronological evaluation and the last 20% of dates are replayed with the chosen balance, entry fees and whole-unit sizing. The displayed final equity includes outstanding holdings marked at the final close. The test runs locally and is separate from the fixed three-symbol automatic wallet. Selecting symbols using a recent shortlist introduces hindsight into retrospective results. Raw prices for funds and stocks may be affected by splits or other corporate actions.
+
+**Monthly report card** shows opening and closing wallet values, net change, fills, sessions without orders, loss days and peak-to-close drawdown within each observed month. A holding carried over from the previous month is valued at its previous closing price. Drawdown and loss-day counts use closing equity. A budget skip counts as a session without orders.
+
 ## Pehle kya dekhein?
 
 1. Stock menu mein INFY, TCS ya SBIN chunein. “Trend rules” aur “Trend rules + AI” ki rows ek hi period, capital, costs aur position limit use karti hain.
@@ -76,10 +86,13 @@ To regenerate the bundled models with Node.js 20+ from this folder:
 ```sh
 node reproduce.cjs
 node reproduce-breakout.cjs
-node --test engine.test.cjs wallet.test.cjs breakout.test.cjs
+node reproduce-scanner.cjs
+node --test engine.test.cjs wallet.test.cjs breakout.test.cjs scanner.test.cjs
 node package.cjs T-Helper-Desktop.html
 ```
 
 Reproduction downloads fixed source files and verifies their SHA-256. For offline reproduction, pass a folder containing the three original CSVs renamed to INFY.csv, TCS.csv and SBIN.csv. The resulting standalone HTML includes the app, the trained forests, and the report in one file.
 
 For the breakout archive, `node reproduce-breakout.cjs <folder>` reads the pinned DABUR.csv, INFY.csv, TCS.csv and SBIN.csv locally.
+
+To reproduce the budget snapshot offline, run `node reproduce-scanner.cjs <folder>` with the five original reports named YYYY-MM-DD.csv. The script checks each file against its pinned Git blob ID.

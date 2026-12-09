@@ -106,6 +106,6 @@ const Breakout = (() => {
     }
     return {changed,added,warnings,todayComplete};
   }
-  return {windowSize,horizon,version,channel,outcome,study,marketClock,reconcile};
+  return {windowSize,horizon,version,checkDaily,channel,outcome,study,marketClock,reconcile};
 })();
 if (typeof module!=="undefined" && module.exports) module.exports=Breakout;

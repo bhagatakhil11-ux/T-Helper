@@ -16,11 +16,29 @@
 <label>Starting paper balance (₹) <input id="wallet-balance" type="number" min="1" max="10000000" value="100" step="0.01"></label>
 <button id="wallet-run">Replay wallet</button>
 <p class="source" id="wallet-range"></p><output id="wallet-result" aria-live="polite"></output><p class="note" id="wallet-reason"></p>
+<details><summary>Monthly report card</summary>
+<p class="note">Har mahine ka hisaab cash aur khule shares ki closing value se banta hai. Bina order wale din bhi gine jaate hain. Loss days par wallet pichhle close se neeche tha. Worst fall us mahine ke peak se girawat hai.</p>
+<div class="scroll"><table><thead><tr><th>Month</th><th>Start</th><th>End</th><th>Net P&amp;L</th><th>Buys</th><th>Sells</th><th>No order / sessions</th><th>Loss days</th><th>Worst fall</th></tr></thead><tbody id="wallet-months"></tbody></table></div></details>
 <details><summary>Wallet decisions</summary><div class="scroll"><table><thead><tr><th>Date</th><th>Decision</th><th>Stock</th><th>Details</th><th>Cash left</th></tr></thead><tbody id="wallet-events"></tbody></table></div></details>
 <details><summary>Check later market data</summary><p class="note">Same three bundled models par agla period check karein. INFY.csv, TCS.csv aur SBIN.csv ek saath chunein. Har file mein aage ki daily candles aur pehli test date se pehle kam se kam 99 daily candles honi chahiye. Sirf 30 September 2025 ke baad ke common sessions score honge.</p>
 <label class="file">Three daily CSVs <input id="wallet-files" type="file" multiple accept=".csv,text/csv"></label>
 <button id="wallet-import" class="subtle">Replay new dates</button> <button id="wallet-archive" class="subtle" hidden>Use bundled history</button>
 <output id="wallet-message" role="status"></output></details></section>
+<section aria-labelledby="scanner-title"><h2 id="scanner-title">Budget scanner</h2>
+<p>Upar diye starting balance ka 20% ek entry ke liye hai. Scanner pichhle close aur estimated buy costs se dekhta hai ki usmein ek poora unit aa sakta hai ya nahi.</p>
+<label>Minimum median daily turnover <select id="scan-floor"><option value="100">₹1 crore</option><option value="10">₹10 lakh</option><option value="1000">₹10 crore</option></select></label>
+<p class="note">Turnover matlab ek din mein kitne rupaye ki trading hui. Yahan paanch published sessions ki beech wali value li hai. EQ series mein ETFs bhi aa sakte hain.</p>
+<div class="tools"><button id="scan-refresh">Update closing prices</button><label class="note"><input id="scan-auto" type="checkbox"> Update automatically while open</label></div>
+<p class="source" id="scan-date"></p><output id="scan-summary" aria-live="polite"></output><p class="note" id="scan-status" role="status"></p>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Last close</th><th>One unit + buy costs</th><th>Median turnover (₹ lakh)</th></tr></thead><tbody id="scan-rows"></tbody></table></div>
+<details><summary>Shortlist ke symbol par AI test karein</summary>
+<p class="note">List se symbol chunein aur usi naam ki daily CSV dein, jaise SYMBOL.csv. Kam se kam 500 daily candles chahiye. Model purane hisse par seekhega aur aakhri 20% dates par isi paper balance se test hoga.</p>
+<label>Research symbol <select id="scan-symbol"></select></label>
+<label class="file">Daily OHLCV CSV <input id="scan-file" type="file" accept=".csv,text/csv"></label>
+<button class="subtle" id="scan-train">Train &amp; test this symbol</button><output id="scan-training" role="status"></output>
+<p class="note">Ye test is session ke liye hai. Aaj ki shortlist se chune symbol ke purane results dekh rahe hain. Us waqt ki shortlist alag ho sakti thi.</p></details>
+<p class="note">Ye shortlist sirf budget aur trading activity dikhati hai. Agla opening price badal sakta hai. AI wallet ke models INFY, TCS aur SBIN ke liye trained hain. <a href="https://github.com/SandeepMandhan/ekdost-nse-data/tree/main/bhav" rel="noreferrer">Daily bhavcopy mirror</a></p>
+</section>
 <section aria-labelledby="breakout-title">
 <h2 id="breakout-title">Channel breakout lab</h2>
 <p>Girte channel ki upper line ke upar candle close hui. Agle paanch sessions mein kya hua?</p>
@@ -55,4 +73,4 @@
 </section>
 <section><h2>Trade kaise decide hota hai?</h2><p>Rules pehle dekhte hain ki 9-day average 21-day average se upar hai aur price 5 sessions pehle se badha hai. AI wala version tabhi paper entry leta hai jab Random Forest ka “up” score kam se kam 50% ho. Ye score model ka estimate hai.</p>
 <p class="note">Signal market close par banta hai. Agle session ke open par available cash ka adhiktam 20% lagta hai. Paanchve session ke close par exit hota hai. Ek stock mein ek waqt par ek hi position rehti hai. Har taraf 0.10% cost aur 0.05% slippage assume ki gayi hai. Dividend, interest aur broker-specific taxes alag se model nahi hue. Sabhi results historical paper calculations hain.</p></section>
-</main><script src="engine.js"></script><script src="trained.js"></script><script src="wallet.js"></script><script src="wallet-data.js"></script><script src="breakout.js"></script><script src="breakout-data.js"></script><script src="breakout-ui.js"></script><script src="ui.js"></script></body></html>
+</main><script src="engine.js"></script><script src="trained.js"></script><script src="wallet.js"></script><script src="wallet-data.js"></script><script src="breakout.js"></script><script src="breakout-data.js"></script><script src="breakout-ui.js"></script><script src="ui.js"></script><script src="scanner.js"></script><script src="scanner-data.js"></script><script src="scanner-ui.js"></script></body></html>

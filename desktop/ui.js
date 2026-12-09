@@ -25,16 +25,20 @@
   let walletDays = WALLET_DATA;
   function showWallet() {
     const result = el("wallet-result"), note = el("wallet-reason"), history = el("wallet-events");
-    history.replaceChildren(); el("wallet-range").textContent = ""; note.textContent = "";
+    el("wallet-months").replaceChildren(); history.replaceChildren(); el("wallet-range").textContent = ""; note.textContent = "";
     try {
       const run = PaperWallet.simulate(walletDays,Number(el("wallet-balance").value));
       el("wallet-range").textContent = (walletDays === WALLET_DATA ? "Archived market replay" : "Imported market replay")
         + " · " + run.from + " to " + run.until + " · " + run.sessions + " sessions";
       result.textContent = "Wallet value " + money(run.equity) + " · Net " + money(run.net) + " · Paper buys " + run.buys;
-      note.textContent = "Starting limit per entry: " + money(run.capital*0.20) + " (20% of free cash). Lowest opening price in this watchlist: "
+      note.textContent = "Starting limit per entry: " + money(PaperWallet.entryBudget(run.capital)) + " (20% of free cash). Lowest opening price in this watchlist: "
         + money(run.minOpen) + ". Qualified picks were too expensive on " + run.blocked + " sessions. "
         + (run.holding ? "Open holding: " + run.holding.qty + " × " + run.holding.symbol + ", valued at the final close before sale costs. " : "")
         + "Remaining cash: " + money(run.cash) + ".";
+      for (const m of run.months) {
+        row(el("wallet-months"), [m.month, money(m.opening), money(m.closing), money(m.net),
+          m.buys, m.sells, m.noOrder + " / " + m.sessions, m.lossDays, pct(m.drawdown)], -1);
+      }
       for (const e of run.events) {
         const detail = e.action === "SKIP" ? "One share exceeded " + money(e.budget) : e.qty + " × " + money(e.price);
         row(history,[e.date,e.action,e.symbol,detail,money(e.cash)],-1);
