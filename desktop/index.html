@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T-Helper · Paper trading lab</title>
+<style>
+:root{color-scheme:light;--ink:#132e2a;--muted:#455c55;--line:#bacdc2;--page:#f5f6ee;--panel:#fffef9;--green:#215f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:38px 28px 60px}header{border-bottom:2px solid var(--green);display:flex;align-items:end;justify-content:space-between;gap:24px;padding-bottom:20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.05em;line-height:1.08}h2{font-size:24px;letter-spacing:-.03em}h3{font-size:17px}p{color:var(--muted);margin:.45rem 0 .85rem}.source,.note,summary{font-size:14px}.source{font-weight:650;color:var(--green)}section{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:18px 0;padding:22px}label{font-weight:650}select,input,button{font:inherit;max-width:100%}select,button{border:1px solid var(--green);border-radius:5px;padding:7px 13px}select{background:var(--panel);color:var(--ink)}button{color:white;background:var(--green);cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:var(--green)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 6px;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead{color:var(--muted);font-size:14px}.scroll{overflow:auto}.loss{color:#963f32}.gain{color:#176743}.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.subtle{background:transparent;color:var(--green)}summary{cursor:pointer;color:var(--green);padding:.5rem 0;font-weight:650}output{display:block;margin-top:12px;font-weight:650;white-space:pre-wrap}ul{padding-left:1.3em}.file{display:block;margin:10px 0 16px}.note{overflow-wrap:anywhere}@media(max-width:560px){main{padding:22px 12px}header{align-items:start;flex-direction:column;gap:10px}section{padding:16px}td,th{padding:8px 5px}}
+#breakout-chart[hidden]{display:none}#breakout-chart{display:block;width:100%;height:auto;margin:.5rem 0}.lab-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}.lab-metric{font-size:1.25rem;font-weight:650}.tight{margin:.25rem 0}.legend{font-size:13px}.journal-list{max-height:320px;overflow:auto}@media(max-width:720px){.lab-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div><h1>T-Helper</h1><p>Paper trading lab · daily candles</p></div></header>
+<section aria-labelledby="wallet-title"><h2 id="wallet-title">Automatic paper wallet</h2>
+<p>Ek wallet se AI Infosys, TCS aur SBI ko scan karta hai. Budget mein share aaye toh virtual buy, phir paanchve session par sell. Har trade ka faisla automatic hai.</p>
+<label>Starting paper balance (₹) <input id="wallet-balance" type="number" min="1" max="10000000" value="100" step="0.01"></label>
+<button id="wallet-run">Replay wallet</button>
+<p class="source" id="wallet-range"></p><output id="wallet-result" aria-live="polite"></output><p class="note" id="wallet-reason"></p>
+<details><summary>Monthly report card</summary>
+<p class="note">Har mahine ka hisaab cash aur khule shares ki closing value se banta hai. Bina order wale din bhi gine jaate hain. Loss days par wallet pichhle close se neeche tha. Worst fall us mahine ke peak se girawat hai.</p>
+<div class="scroll"><table><thead><tr><th>Month</th><th>Start</th><th>End</th><th>Net P&amp;L</th><th>Buys</th><th>Sells</th><th>No order / sessions</th><th>Loss days</th><th>Worst fall</th></tr></thead><tbody id="wallet-months"></tbody></table></div></details>
+<details><summary>Wallet decisions</summary><div class="scroll"><table><thead><tr><th>Date</th><th>Decision</th><th>Stock</th><th>Details</th><th>Cash left</th></tr></thead><tbody id="wallet-events"></tbody></table></div></details>
+<details><summary>Check later market data</summary><p class="note">Same three bundled models par agla period check karein. INFY.csv, TCS.csv aur SBIN.csv ek saath chunein. Har file mein aage ki daily candles aur pehli test date se pehle kam se kam 99 daily candles honi chahiye. Sirf 30 September 2025 ke baad ke common sessions score honge.</p>
+<label class="file">Three daily CSVs <input id="wallet-files" type="file" multiple accept=".csv,text/csv"></label>
+<button id="wallet-import" class="subtle">Replay new dates</button> <button id="wallet-archive" class="subtle" hidden>Use bundled history</button>
+<output id="wallet-message" role="status"></output></details></section>
+<section aria-labelledby="scanner-title"><h2 id="scanner-title">Budget scanner</h2>
+<p>Upar diye starting balance ka 20% ek entry ke liye hai. Scanner pichhle close aur estimated buy costs se dekhta hai ki usmein ek poora unit aa sakta hai ya nahi.</p>
+<label>Minimum median daily turnover <select id="scan-floor"><option value="100">₹1 crore</option><option value="10">₹10 lakh</option><option value="1000">₹10 crore</option></select></label>
+<p class="note">Turnover matlab ek din mein kitne rupaye ki trading hui. Yahan paanch published sessions ki beech wali value li hai. EQ series mein ETFs bhi aa sakte hain.</p>
+<div class="tools"><button id="scan-refresh">Update closing prices</button><label class="note"><input id="scan-auto" type="checkbox"> Update automatically while open</label></div>
+<p class="source" id="scan-date"></p><output id="scan-summary" aria-live="polite"></output><p class="note" id="scan-status" role="status"></p>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Last close</th><th>One unit + buy costs</th><th>Median turnover (₹ lakh)</th></tr></thead><tbody id="scan-rows"></tbody></table></div>
+<details><summary>Shortlist ke symbol par AI test karein</summary>
+<p class="note">List se symbol chunein aur usi naam ki daily CSV dein, jaise SYMBOL.csv. Kam se kam 500 daily candles chahiye. Model purane hisse par seekhega aur aakhri 20% dates par isi paper balance se test hoga.</p>
+<label>Research symbol <select id="scan-symbol"></select></label>
+<label class="file">Daily OHLCV CSV <input id="scan-file" type="file" accept=".csv,text/csv"></label>
+<button class="subtle" id="scan-train">Train &amp; test this symbol</button><output id="scan-training" role="status"></output>
+<p class="note">Ye test is session ke liye hai. Aaj ki shortlist se chune symbol ke purane results dekh rahe hain. Us waqt ki shortlist alag ho sakti thi.</p></details>
+<p class="note">Ye shortlist sirf budget aur trading activity dikhati hai. Agla opening price badal sakta hai. AI wallet ke models INFY, TCS aur SBIN ke liye trained hain. <a href="https://github.com/SandeepMandhan/ekdost-nse-data/tree/main/bhav" rel="noreferrer">Daily bhavcopy mirror</a></p>
+</section>
+<section aria-labelledby="breakout-title">
+<h2 id="breakout-title">Channel breakout lab</h2>
+<p>Girte channel ki upper line ke upar candle close hui. Agle paanch sessions mein kya hua?</p>
+<label>Research stock <select id="breakout-stock"></select></label>
+<p id="breakout-period" class="source"></p>
+<div class="lab-grid"><figure style="margin:0"><canvas width="760" height="310" id="breakout-chart" role="img" aria-label="Daily candle chart"></canvas>
+<figcaption id="breakout-caption" class="legend"></figcaption><label class="legend"><input id="breakout-reveal" type="checkbox"> Show candles after the signal</label></figure><div>
+<p class="lab-metric" id="breakout-count"></p><p id="breakout-return"></p><p id="breakout-failed" class="note"></p></div></div>
+<details><summary>Breakout signals and outcomes</summary><div class="scroll"><table><thead><tr><th>Signal</th><th>Next open</th><th>5th close</th><th>Net move</th><th>Back below line*</th></tr></thead><tbody id="breakout-events"></tbody></table></div></details>
+<p class="note">Upper aur lower lines pichhli 20 completed daily candles se banti hain. Signal ke baad agle open se paanchve close tak estimated costs kaat kar move dikhaya gaya hai. *Beech mein koi close projected upper line par ya neeche aaya. Signals overlap kar sakte hain.</p>
+</section>
+<section aria-labelledby="diary-title"><h2 id="diary-title">Forward paper diary</h2>
+<p>Market close ke baad stock ki daily CSV chunein, jaise DABUR.csv. Aaj ka signal ya WAIT isi browser mein save hoga. Agli CSV aane par pehle se likhe signal ka result update hoga.</p>
+<label class="file">Daily stock CSVs <input type="file" id="diary-files" accept=".csv,text/csv" multiple></label>
+<div class="tools"><button id="diary-save">Analyse CSVs &amp; update diary</button><button class="subtle" id="diary-export">Export diary CSV</button></div>
+<output id="diary-message" role="status"></output><div class="scroll journal-list"><table><thead><tr><th>Stock / signal date</th><th>Decision</th><th>Recorded (IST)</th><th>Entry</th><th>Exit</th><th>Net move</th></tr></thead><tbody id="diary-rows"></tbody></table></div>
+<p class="note">Sirf aaj ki completed candle, 15:30 IST ke baad, nayi diary entry banati hai. Purani CSV historical study dikha sakti hai. Imported file mein kam se kam 21 daily rows, oldest first, honi chahiye. Har update ke liye purani signal date se latest date tak sabhi sessions shamil karein.</p>
+</section>
+<section aria-labelledby="result-title">
+<div class="source" id="source"></div><h2 id="result-title">Single-stock test</h2><label>Stock <select id="symbol"><option>INFY</option><option>TCS</option><option>SBIN</option></select></label>
+<p id="period"></p>
+<div class="scroll"><table><thead><tr><th>Strategy</th><th>Net result</th><th>Return</th><th>Worst fall*</th><th>Trades</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="note">Har strategy ₹1,00,000 virtual cash se shuru hui. Net result mein estimated fees aur slippage shamil hain. *Worst fall = kisi closing peak se agle closing low tak sabse badi girawat.</p>
+<details><summary>Model, data aur validation</summary><p class="note" id="model"></p><p class="note" id="validation"></p><p class="note" id="trace"></p></details>
+<details><summary>AI paper trades</summary><div class="scroll"><table><thead><tr><th>Signal date</th><th>Buy at open</th><th>Sell at close</th><th>Shares</th><th>Model up score</th><th>Net P&amp;L</th></tr></thead><tbody id="trades"></tbody></table></div></details>
+</section>
+<section><h2>Apni daily CSV check karein</h2>
+<p id="csv-help"></p><label class="file">CSV file <input id="file" type="file" accept=".csv,text/csv"></label>
+<div class="tools"><button id="inspect">Check last candle</button><button class="subtle" id="train">Train &amp; test on this CSV</button><button class="subtle" id="restore" hidden>Restore bundled model</button></div>
+<output id="status" role="status" aria-live="polite"></output>
+<details><summary>CSV format aur training</summary><p class="note">Pehli row: <code>date,open,high,low,close,volume</code>. Dates YYYY-MM-DD, oldest first, ek row per trading day. Optional symbol column selected stock se match hona chahiye. Indicator check ke liye kam se kam 100 candles aur training ke liye 500 chahiye. CSV aur model isi browser mein process hote hain. Retraining selected stock ke local model ko replace karegi.</p></details>
+</section>
+<section><h2>Trade kaise decide hota hai?</h2><p>Rules pehle dekhte hain ki 9-day average 21-day average se upar hai aur price 5 sessions pehle se badha hai. AI wala version tabhi paper entry leta hai jab Random Forest ka “up” score kam se kam 50% ho. Ye score model ka estimate hai.</p>
+<p class="note">Signal market close par banta hai. Agle session ke open par available cash ka adhiktam 20% lagta hai. Paanchve session ke close par exit hota hai. Ek stock mein ek waqt par ek hi position rehti hai. Har taraf 0.10% cost aur 0.05% slippage assume ki gayi hai. Dividend, interest aur broker-specific taxes alag se model nahi hue. Sabhi results historical paper calculations hain.</p></section>
+</main><script src="engine.js"></script><script src="trained.js"></script><script src="wallet.js"></script><script src="wallet-data.js"></script><script src="breakout.js"></script><script src="breakout-data.js"></script><script src="breakout-ui.js"></script><script src="ui.js"></script><script src="scanner.js"></script><script src="scanner-data.js"></script><script src="scanner-ui.js"></script></body></html>
